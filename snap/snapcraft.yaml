@@ -1,0 +1,64 @@
+name: file-magic
+adopt-info: file-magic
+license: BSD-2-Clause
+summary: file command
+description: |
+  "file-magic" is a Snap package for the UNIX & Linux "file" command.
+  It detects file types you provide via the command line.
+
+  If you want to make this the default "file" command on your system,
+  alias it using:
+
+  `sudo snap alias file-magic file`
+
+confinement: strict
+base: core26
+compression: lzo
+
+platforms:
+  arm64:
+    build-on: [arm64]
+  amd64:
+    build-on: [amd64]
+  armhf:
+    build-on: [armhf]
+  ppc64el:
+    build-on: [ppc64el]
+  riscv64:
+    build-on: [riscv64]
+  s390x:
+    build-on: [s390x]
+
+layout:
+  /etc/magic:
+    symlink: $SNAP/etc/magic
+  /usr/share/misc/magic.mgc:
+    symlink: $SNAP/usr/lib/file/magic.mgc
+  /usr/share/misc/magic:
+    symlink: $SNAP/usr/share/misc/magic
+
+apps:
+  file-magic:
+    command: usr/bin/file
+    plugs:
+      - home
+      - removable-media
+
+lint:
+  ignore:
+    - classic
+    - library
+
+parts:
+  file-magic:
+    plugin: nil
+    build-packages:
+      - file
+    stage-packages:
+      - file
+      - libmagic-mgc
+    override-build: |
+      craftctl set version=$(
+          apt show file | grep "^Version: " | awk -F" " '{ print $2 }'
+      )
+      craftctl default
